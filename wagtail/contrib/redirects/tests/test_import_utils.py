@@ -45,6 +45,20 @@ class TestImportUtils(TestCase):
         FileStorage = get_file_storage()
         self.assertEqual(FileStorage.__name__, "RedirectsCacheStorage")
 
+    @override_settings(WAGTAIL_REDIRECTS_FILE_STORAGE="cache")
+    def test_cache_storage_remove_clears_cached_data(self):
+        FileStorage = get_file_storage()
+        storage = FileStorage()
+
+        data = b"example data"
+        storage.save(data)
+
+        self.assertEqual(storage.read(), data)
+
+        storage.remove()
+
+        self.assertIsNone(storage.read())
+
     def test_that_temp_folder_storage_are_returned_as_default(self):
         FileStorage = get_file_storage()
         self.assertEqual(FileStorage.__name__, "TempFolderStorage")
